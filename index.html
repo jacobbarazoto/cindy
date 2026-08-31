@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0D1014">
 <meta name="mobile-web-app-capable" content="yes">
@@ -204,8 +205,8 @@
 
   async function load(){
     try{
-      var r = await window.storage.get(KEY);
-      board = r ? JSON.parse(r.value) : [];
+      var raw = localStorage.getItem(KEY);
+      board = raw ? JSON.parse(raw) : [];
     }catch(e){ board = []; }
     if(!Array.isArray(board)) board = [];
     if(!board.length){
@@ -215,7 +216,7 @@
     refreshBest();
   }
   async function save(){
-    try{ await window.storage.set(KEY, JSON.stringify(board)); }
+    try{ localStorage.setItem(KEY, JSON.stringify(board)); }
     catch(e){ err.textContent = 'Score saved for this session only — storage is unavailable.'; }
   }
   function refreshBest(){
@@ -419,7 +420,7 @@
 
   $('clear').addEventListener('click', async function(){
     board = [];
-    try{ await window.storage.delete(KEY); }catch(e){}
+    try{ localStorage.removeItem(KEY); }catch(e){}
     refreshBest();
     $('bd-body').innerHTML = '<p class="empty">Finish a 20 minute run to put a score up.</p>';
   });
