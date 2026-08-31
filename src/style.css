@@ -36,7 +36,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .grow{flex:1}
 .err{font-size:13px;color:var(--danger);min-height:18px;text-align:center;margin-top:8px}
 .square{width:100%;aspect-ratio:1/1;background:var(--blue);border:none;border-radius:16px;color:var(--blue-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;transition:transform 90ms ease-out}
-.square .n{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:104px;line-height:.9;font-variant-numeric:tabular-nums}
+.square:hover{background:var(--blue)}
+.square .n{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:104px;line-height:.9;font-variant-numeric:tabular-nums;color:var(--text)}
 .square .cap{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:13px;opacity:.72}
 .ghostbox{margin-top:14px}
 .ghosthead{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;font-weight:600}
