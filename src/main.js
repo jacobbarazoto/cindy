@@ -1,6 +1,6 @@
 import { initTimer } from './timer.js';
 import { signIn, signOutUser, onAuthChange } from './auth.js';
-import { submitScore, subscribeGlobalBoard, fetchMyBest, deleteScore, checkIsAdmin } from './scores.js';
+import { submitScore, subscribeGlobalBoard, fetchMyBest, fetchMyRuns, deleteScore, checkIsAdmin } from './scores.js';
 import { fetchProfile, saveProfile, resolveDisplayName } from './profile.js';
 
 function isEligible(dur, full, reps) {
@@ -27,10 +27,18 @@ const menuwrap = document.getElementById('menuwrap');
 const accmenu = document.getElementById('accmenu');
 const ovAccount = document.getElementById('ov-account');
 const ovSettings = document.getElementById('ov-settings');
+const ovMyRuns = document.getElementById('ov-myruns');
 const accUseGoogle = document.getElementById('acc-usegoogle');
 const accName = document.getElementById('acc-name');
 const accErr = document.getElementById('acc-err');
 const accSave = document.getElementById('acc-save');
+const mrBody = document.getElementById('mr-body');
+const mrSortDate = document.getElementById('mr-sort-date');
+const mrSortReps = document.getElementById('mr-sort-reps');
+
+let myRuns = [];
+let mrSortKey = 'date';
+let mrSortDir = { date: 'desc', reps: 'desc' };
 
 function openSheet(el) { el.classList.add('open'); }
 function closeSheet(el) { el.classList.remove('open'); }
@@ -106,12 +114,83 @@ accSave.addEventListener('click', async () => {
   accSave.disabled = false;
 });
 
+function renderMyRuns() {
+  if (!myRuns.length) {
+    mrBody.innerHTML = '<p class="empty">Finish a 20 minute run to see it here.</p>';
+    return;
+  }
+  const dir = mrSortDir[mrSortKey] === 'asc' ? 1 : -1;
+  const sorted = myRuns.slice().sort((a, b) => (a[mrSortKey] - b[mrSortKey]) * dir);
+
+  let h = '<table><tr><th>Rounds</th><th>Date</th><th class="r"></th></tr>';
+  sorted.forEach((run) => {
+    h += '<tr><td class="reps">' + run.reps + '</td>' +
+         '<td class="date">' + timer.day(run.date) + '</td>' +
+         '<td class="r">' +
+           '<button class="mini" data-mr-del="' + run.id + '">Delete</button> ' +
+           '<button class="mini" data-mr-run="' + run.id + '">Splits</button>' +
+         '</td></tr>';
+  });
+  h += '</table>';
+  mrBody.innerHTML = h;
+}
+
+function setSort(key) {
+  if (mrSortKey === key) {
+    mrSortDir[key] = mrSortDir[key] === 'asc' ? 'desc' : 'asc';
+  } else {
+    mrSortKey = key;
+  }
+  mrSortDate.className = 'grow mini' + (mrSortKey === 'date' ? ' on' : '');
+  mrSortReps.className = 'grow mini' + (mrSortKey === 'reps' ? ' on' : '');
+  const arrow = mrSortDir[mrSortKey] === 'asc' ? ' ↑' : ' ↓';
+  mrSortDate.textContent = 'Date' + (mrSortKey === 'date' ? arrow : '');
+  mrSortReps.textContent = 'Rounds' + (mrSortKey === 'reps' ? arrow : '');
+  renderMyRuns();
+}
+
+mrSortDate.addEventListener('click', () => setSort('date'));
+mrSortReps.addEventListener('click', () => setSort('reps'));
+
+mrBody.addEventListener('click', async (e) => {
+  const del = e.target.closest('button[data-mr-del]');
+  if (del) {
+    const id = del.getAttribute('data-mr-del');
+    del.disabled = true;
+    try {
+      await deleteScore(id);
+      myRuns = myRuns.filter((r) => r.id !== id);
+      renderMyRuns();
+    } catch (err) {
+      del.disabled = false;
+    }
+    return;
+  }
+  const runBtn = e.target.closest('button[data-mr-run]');
+  if (runBtn) {
+    const run = myRuns.find((r) => r.id === runBtn.getAttribute('data-mr-run'));
+    if (run) timer.showSplits(run.reps + ' rounds — ' + timer.day(run.date), run.splits, timer.FULL);
+  }
+});
+
+async function openMyRuns() {
+  mrBody.innerHTML = '<p class="empty">Loading…</p>';
+  openSheet(ovMyRuns);
+  try {
+    myRuns = await fetchMyRuns(currentUser.uid);
+  } catch (e) {
+    myRuns = [];
+  }
+  setSort(mrSortKey);
+}
+
 accmenu.addEventListener('click', (e) => {
   const item = e.target.closest('button[data-action]');
   if (!item) return;
   closeMenu();
   const action = item.getAttribute('data-action');
   if (action === 'account') openAccountPanel();
+  else if (action === 'myruns') openMyRuns();
   else if (action === 'settings') openSheet(ovSettings);
   else if (action === 'logout') signOutUser();
 });
@@ -121,12 +200,6 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMenu();
-});
-document.querySelectorAll('#ov-account [data-close], #ov-settings [data-close]').forEach((btn) => {
-  btn.addEventListener('click', (e) => closeSheet(e.target.closest('.overlay')));
-});
-[ovAccount, ovSettings].forEach((el) => {
-  el.addEventListener('click', (e) => { if (e.target === el) closeSheet(el); });
 });
 
 onAuthChange(async (user) => {

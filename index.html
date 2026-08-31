@@ -31,6 +31,7 @@
       <div class="menuwrap" id="menuwrap">
         <div class="menu" id="accmenu">
           <button class="menuitem" data-action="account">Account</button>
+          <button class="menuitem" data-action="myruns">My Runs</button>
           <button class="menuitem" data-action="settings">Settings</button>
           <button class="menuitem" data-action="logout">Log out</button>
         </div>
@@ -100,6 +101,20 @@
       <button class="x" data-close aria-label="Close">✕</button>
     </div>
     <div id="bd-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-myruns" role="dialog" aria-modal="true" aria-labelledby="mr-title">
+  <div class="sheet">
+    <div class="sheethead">
+      <h2 id="mr-title">My Runs</h2>
+      <button class="x" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="row" style="gap:8px;margin-bottom:12px">
+      <button class="grow mini on" id="mr-sort-date" data-sort="date">Date</button>
+      <button class="grow mini" id="mr-sort-reps" data-sort="reps">Rounds</button>
+    </div>
+    <div id="mr-body"></div>
   </div>
 </div>
 

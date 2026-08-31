@@ -49,6 +49,12 @@ export async function fetchMyBest(uid) {
   return snap.empty ? null : toRow(snap.docs[0]);
 }
 
+export async function fetchMyRuns(uid) {
+  const q = query(scoresRef, where('uid', '==', uid), orderBy('date', 'desc'));
+  const snap = await getDocs(q);
+  return snap.docs.map(toRow);
+}
+
 export function deleteScore(scoreId) {
   return deleteDoc(doc(db, 'scores', scoreId));
 }

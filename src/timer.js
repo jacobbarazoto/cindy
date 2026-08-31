@@ -211,7 +211,9 @@ export function initTimer({ submitScore, isEligible }) {
     if (e.target.classList && e.target.classList.contains('overlay')) close(e.target);
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape'){ close($('ov-splits')); close($('ov-board')); }
+    if (e.key === 'Escape'){
+      document.querySelectorAll('.overlay.open').forEach(close);
+    }
   });
 
   $('bsplits').addEventListener('click', function(){
@@ -288,5 +290,12 @@ export function initTimer({ submitScore, isEligible }) {
       if (boardOpen) renderBoard();
     },
     onDelete: function(fn){ deleteHandler = fn; },
+    day: day,
+    showSplits: function(title, list, total){
+      $('sp-title').textContent = title;
+      $('sp-body').innerHTML = splitRows(list, total);
+      open($('ov-splits'));
+    },
+    FULL: FULL,
   };
 }
