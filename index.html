@@ -1,3 +1,6 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0D1014">
@@ -5,83 +8,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CINDY">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <title>CINDY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#0D1014;
-    --surface:#161B22;
-    --surface-2:#1E242D;
-    --line:rgba(255,255,255,.10);
-    --text:#EDF1F5;
-    --dim:#8A94A2;
-    --blue:#2F86E4;
-    --blue-deep:#052747;
-    --ghost:#E0A93C;
-    --danger:#E2564B;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
-  body{font-family:'Barlow',system-ui,sans-serif;font-size:16px;line-height:1.5;padding:20px 16px 40px;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:100vh}
-  .wrap{width:100%;max-width:360px}
-  .eyebrow{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:var(--dim)}
-  h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.22em;font-size:26px;margin:2px 0 0;text-transform:uppercase}
-  .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  .clock{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:64px;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-align:center;margin:14px 0 2px}
-  .clock.done{color:var(--danger)}
-  .clock.run{color:var(--text)}
-  .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .row{display:flex;align-items:center;gap:8px}
-  .center{justify-content:center}
-  input[type=number]{width:64px;height:38px;text-align:center;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:600;-moz-appearance:textfield}
-  input[type=number]:disabled{opacity:.45}
-  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .unit{font-size:13px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
-  button{font-family:'Barlow',sans-serif;font-size:15px;font-weight:500;color:var(--text);background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:10px 14px;cursor:pointer}
-  button:hover{background:var(--surface-2)}
-  button:active{transform:scale(.98)}
-  button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-  .primary{background:var(--blue);border-color:var(--blue);color:#02203A;font-weight:600}
-  .primary:hover{background:#3E94EE}
-  .grow{flex:1}
-  .err{font-size:13px;color:var(--danger);min-height:18px;text-align:center;margin-top:8px}
-  .square{width:100%;aspect-ratio:1/1;background:var(--blue);border:none;border-radius:16px;color:var(--blue-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;transition:transform 90ms ease-out}
-  .square .n{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:104px;line-height:.9;font-variant-numeric:tabular-nums}
-  .square .cap{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:13px;opacity:.72}
-  .ghostbox{margin-top:14px}
-  .ghosthead{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;font-weight:600}
-  .delta{font-size:15px}
-  .up{color:#5BC48F}.down{color:var(--danger)}.even{color:var(--dim)}
-  .track{position:relative;height:34px;margin-top:8px;border-radius:8px;background:var(--surface-2);overflow:hidden}
-  .tick{position:absolute;top:6px;width:2px;height:10px;background:rgba(224,169,60,.55)}
-  .mine{position:absolute;bottom:6px;width:2px;height:10px;background:rgba(47,134,228,.9)}
-  .now{position:absolute;top:0;bottom:0;width:2px;background:var(--text)}
-  .gdot{position:absolute;top:11px;width:12px;height:12px;border-radius:50%;background:var(--ghost);margin-left:-6px}
-  .hint{font-size:13px;color:var(--dim);margin-top:8px;text-align:center}
-  .actions{display:flex;gap:10px;margin-top:14px}
-  .overlay{position:fixed;inset:0;background:rgba(6,8,11,.72);display:none;align-items:flex-end;justify-content:center;padding:0;z-index:50}
-  .overlay.open{display:flex}
-  .sheet{background:var(--surface);width:100%;max-width:420px;max-height:86vh;overflow-y:auto;border-radius:16px 16px 0 0;border-top:1px solid var(--line);padding:18px 16px 28px}
-  .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .sheethead h2{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:16px;margin:0}
-  .x{border:none;padding:6px 8px;font-size:18px;color:var(--dim);background:transparent}
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  th{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--dim);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-  td{padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px}
-  td.r{text-align:right}
-  .rank{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;color:var(--dim);width:26px}
-  .reps{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px}
-  .date{font-size:13px;color:var(--dim)}
-  .banner{display:none;margin-top:12px;border:1px solid rgba(224,169,60,.45);background:rgba(224,169,60,.10);border-radius:10px;padding:10px 12px;font-size:14px;color:#F0C878;line-height:1.45}
-  .banner strong{font-weight:600;color:var(--ghost)}
-  .mini{padding:6px 10px;font-size:13px}
-  .on{background:var(--surface-2);border-color:var(--ghost);color:var(--ghost)}
-  .empty{color:var(--dim);font-size:15px;padding:18px 2px}
-  .foot{margin-top:14px;display:flex;justify-content:flex-end}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
 
 <div class="wrap">
   <div class="head">
@@ -89,7 +26,16 @@
       <div class="eyebrow">20 min amrap</div>
       <h1>Cindy</h1>
     </div>
-    <div class="eyebrow" id="pr">no pr yet</div>
+    <div class="signin" id="signin">
+      <div class="eyebrow" id="pr">no pr yet</div>
+      <div class="menuwrap" id="menuwrap">
+        <div class="menu" id="accmenu">
+          <button class="menuitem" data-action="account">Account</button>
+          <button class="menuitem" data-action="settings">Settings</button>
+          <button class="menuitem" data-action="logout">Log out</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="panel" style="margin-top:14px">
@@ -154,302 +100,39 @@
       <button class="x" data-close aria-label="Close">✕</button>
     </div>
     <div id="bd-body"></div>
-    <div class="foot"><button class="mini" id="clear">Clear scores</button></div>
   </div>
 </div>
 
-<script>
-(function(){
-  var FULL = 1200000;
-  var KEY = 'cindy:leaderboard';
+<div class="overlay" id="ov-account" role="dialog" aria-modal="true" aria-labelledby="acc-title">
+  <div class="sheet">
+    <div class="sheethead">
+      <h2 id="acc-title">Account</h2>
+      <button class="x" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="row" style="gap:8px;align-items:center">
+      <input type="checkbox" id="acc-usegoogle" style="width:18px;height:18px">
+      <label for="acc-usegoogle" style="font-size:14px">Use my Google name</label>
+    </div>
+    <div class="row" style="margin-top:12px;gap:8px">
+      <input type="text" id="acc-name" maxlength="40" placeholder="Display name" style="width:100%;text-align:left;height:40px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:400">
+    </div>
+    <div class="err" id="acc-err"></div>
+    <div class="row" style="gap:10px;margin-top:14px">
+      <button class="primary grow" id="acc-save">Save</button>
+    </div>
+  </div>
+</div>
 
-  var dur = FULL, remain = FULL, endAt = null, raf = null, running = false;
-  var reps = 0, splits = [], board = [], best = null, ghost = [], mode = 'pr';
+<div class="overlay" id="ov-settings" role="dialog" aria-modal="true" aria-labelledby="set-title">
+  <div class="sheet">
+    <div class="sheethead">
+      <h2 id="set-title">Settings</h2>
+      <button class="x" data-close aria-label="Close">✕</button>
+    </div>
+    <p class="empty">Nothing here yet.</p>
+  </div>
+</div>
 
-  function evenSplits(n){ var a = []; for (var i=1;i<=n;i++) a.push(Math.round(FULL*i/n)); return a; }
-  function hollandSplits(){
-    var n = 27, w = [], sum = 0, i;
-    for (i=0;i<n;i++){ var x = 0.84 + 0.34*(i/(n-1)); if (i >= n-3) x -= 0.12; w.push(x); sum += x; }
-    var out = [], acc = 0;
-    for (i=0;i<n;i++){ acc += w[i]/sum*FULL; out.push(Math.round(acc)); }
-    out[n-1] = FULL;
-    return out;
-  }
-  function ghostName(){ return mode === 'th' ? 'Holland' : 'Ghost'; }
-
-  var $ = function(id){ return document.getElementById(id); };
-  var clock=$('clock'), mm=$('mm'), ss=$('ss'), go=$('go'), tre=$('tre'), err=$('err');
-  var sq=$('sq'), cnt=$('cnt'), track=$('track'), now=$('now'), gdot=$('gdot');
-  var glabel=$('glabel'), gdelta=$('gdelta'), hint=$('hint'), pr=$('pr');
-
-  function pad(v){ return v < 10 ? '0' + v : String(v); }
-  function clk(ms){
-    ms = Math.max(0, Math.floor(ms));
-    return Math.floor(ms/60000) + ':' + pad(Math.floor((ms%60000)/1000)) + '.' + pad(Math.floor((ms%1000)/10));
-  }
-  function gap(ms){
-    ms = Math.max(0, Math.floor(ms));
-    var m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000), h = Math.floor((ms%1000)/10);
-    return (m > 0 ? m + ':' + pad(s) : s) + '.' + pad(h);
-  }
-  function day(ts){
-    var d = new Date(ts);
-    return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' · ' + d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-  }
-  function fromInputs(){
-    var m = parseInt(mm.value,10), s = parseInt(ss.value,10);
-    if (isNaN(m)) m = 0;
-    if (isNaN(s)) s = 0;
-    return (m*60 + s)*1000;
-  }
-
-  async function load(){
-    try{
-      var raw = localStorage.getItem(KEY);
-      board = raw ? JSON.parse(raw) : [];
-    }catch(e){ board = []; }
-    if(!Array.isArray(board)) board = [];
-    if(!board.length){
-      board = [{ reps: 24, date: Date.now(), splits: evenSplits(24), seed: true }];
-      save();
-    }
-    refreshBest();
-  }
-  async function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(board)); }
-    catch(e){ err.textContent = 'Score saved for this session only — storage is unavailable.'; }
-  }
-  function refreshBest(){
-    best = board.length ? board[0] : null;
-    pr.textContent = best ? 'pr ' + best.reps + ' rounds' : 'no pr yet';
-    ghost = [];
-    if (mode === 'th') ghost = hollandSplits();
-    else if (best) ghost = (best.splits && best.splits.length === best.reps) ? best.splits.slice() : evenSplits(best.reps);
-    drawGhost();
-  }
-  function setMode(m){
-    mode = m;
-    $('m-pr').className = 'grow mini' + (m === 'pr' ? ' on' : '');
-    $('m-th').className = 'grow mini' + (m === 'th' ? ' on' : '');
-    refreshBest();
-  }
-
-  function ghostActive(){ return dur === FULL && ghost.length > 0; }
-
-  function drawGhost(){
-    var old = track.querySelectorAll('.tick,.mine');
-    for (var i=0;i<old.length;i++) old[i].remove();
-    if (!ghostActive()){
-      gdot.style.display='none'; now.style.display='none';
-      glabel.textContent = dur === FULL ? (board.length ? ghostName() + ' ready' : 'Ghost — finish a run to set a pr') : 'Ghost runs on 20 min only';
-      gdelta.textContent = '—'; gdelta.className = 'delta even';
-      return;
-    }
-    gdot.style.display=''; now.style.display='';
-    var f;
-    for (var j=0;j<ghost.length;j++){
-      f = Math.min(1, ghost[j]/FULL);
-      var t = document.createElement('div');
-      t.className='tick'; t.style.left = (f*100) + '%';
-      track.appendChild(t);
-    }
-    for (var k=0;k<splits.length;k++){
-      f = Math.min(1, splits[k]/FULL);
-      var m = document.createElement('div');
-      m.className='mine'; m.style.left = (f*100) + '%';
-      track.appendChild(m);
-    }
-    tickGhost();
-  }
-
-  function ghostRepsAt(el){
-    var c = 0;
-    for (var i=0;i<ghost.length;i++) if (ghost[i] <= el) c++;
-    return c;
-  }
-
-  function tickGhost(){
-    if (!ghostActive()) return;
-    var el = dur - remain;
-    var f = Math.max(0, Math.min(1, el/FULL));
-    now.style.left = (f*100) + '%';
-    gdot.style.left = (f*100) + '%';
-    var g = ghostRepsAt(el);
-    glabel.textContent = ghostName() + ' ' + g + ' · you ' + reps;
-    var d = reps - g;
-    gdelta.textContent = d > 0 ? '+' + d + ' ahead' : (d < 0 ? d + ' behind' : 'level');
-    gdelta.className = 'delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'even');
-  }
-
-  function syncBanner(){
-    var b = $('banner');
-    b.style.display = dur === FULL ? 'none' : 'block';
-  }
-  function show(){ clock.textContent = clk(remain); tickGhost(); }
-
-  function stop(){
-    running = false;
-    if (raf){ cancelAnimationFrame(raf); raf = null; }
-    go.textContent = 'Start';
-    mm.disabled = false; ss.disabled = false;
-  }
-
-  function frame(){
-    remain = endAt - Date.now();
-    if (remain <= 0){
-      remain = 0; show(); stop();
-      clock.className = 'clock done';
-      finish();
-      return;
-    }
-    show();
-    raf = requestAnimationFrame(frame);
-  }
-
-  async function finish(){
-    if (dur !== FULL || reps === 0){
-      hint.textContent = dur !== FULL ? 'Time. Scores are recorded on 20 min runs only.' : 'Time. No rounds logged.';
-      return;
-    }
-    var run = { reps: reps, date: Date.now(), splits: splits.slice() };
-    board.push(run);
-    board.sort(function(a,b){ return b.reps - a.reps || a.date - b.date; });
-    var rank = board.indexOf(run) + 1;
-    board = board.slice(0,10);
-    await save();
-    refreshBest();
-    hint.textContent = rank <= 10 ? 'Time. ' + reps + ' rounds — #' + rank + ' on the board.' : 'Time. ' + reps + ' rounds, short of the top 10.';
-  }
-
-  go.addEventListener('click', function(){
-    if (running){ remain = endAt - Date.now(); stop(); show(); return; }
-    if (remain <= 0){ dur = fromInputs(); remain = dur; }
-    if (remain <= 0){ err.textContent = 'Set a time above 0 first'; return; }
-    syncBanner();
-    err.textContent = '';
-    clock.className = 'clock run';
-    endAt = Date.now() + remain;
-    running = true;
-    go.textContent = 'Stop';
-    mm.disabled = true; ss.disabled = true;
-    hint.textContent = dur === FULL ? 'Tap the square each round.' : 'Practice run — scores record on 20 min only.';
-    raf = requestAnimationFrame(frame);
-  });
-
-  tre.addEventListener('click', function(){
-    stop();
-    err.textContent = '';
-    clock.className = 'clock run';
-    dur = fromInputs(); remain = dur;
-    reps = 0; splits = [];
-    cnt.textContent = '0';
-    hint.textContent = 'Tap the square each round. Splits record while the clock runs.';
-    syncBanner(); show(); drawGhost();
-  });
-
-  function onEdit(){
-    err.textContent = '';
-    if (!running){
-      dur = fromInputs(); remain = dur;
-      clock.className = 'clock run';
-      syncBanner(); show(); drawGhost();
-    }
-  }
-  mm.addEventListener('input', onEdit);
-  ss.addEventListener('input', onEdit);
-
-  sq.addEventListener('click', function(){
-    reps++;
-    cnt.textContent = String(reps);
-    splits.push(dur - remain);
-    sq.style.transform = 'scale(.985)';
-    setTimeout(function(){ sq.style.transform = 'scale(1)'; }, 90);
-    drawGhost();
-  });
-
-  function splitRows(list, total){
-    if (!list || !list.length) return '<p class="empty">No splits logged for this run.</p>';
-    var h = '<table><tr><th>#</th><th>Clock</th><th class="r">Split</th></tr>';
-    for (var i=0;i<list.length;i++){
-      var prev = i ? list[i-1] : 0;
-      h += '<tr><td class="rank">' + (i+1) + '</td><td>' + clk(Math.max(0,total - list[i])) + ' left</td><td class="r">' + gap(list[i]-prev) + '</td></tr>';
-    }
-    return h + '</table>';
-  }
-
-  function open(el){ el.classList.add('open'); }
-  function close(el){ el.classList.remove('open'); }
-  document.addEventListener('click', function(e){
-    if (e.target.hasAttribute && e.target.hasAttribute('data-close')) close(e.target.closest('.overlay'));
-    if (e.target.classList && e.target.classList.contains('overlay')) close(e.target);
-  });
-  document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape'){ close($('ov-splits')); close($('ov-board')); }
-  });
-
-  $('bsplits').addEventListener('click', function(){
-    $('sp-title').textContent = 'Splits — current run';
-    $('sp-body').innerHTML = splitRows(splits, dur);
-    open($('ov-splits'));
-  });
-
-  $('bboard').addEventListener('click', function(){
-    var h;
-    if (!board.length) h = '<p class="empty">Finish a 20 minute run to put a score up.</p>';
-    else {
-      h = '<table><tr><th>#</th><th>Rounds</th><th>Date</th><th class="r"></th></tr>';
-      for (var i=0;i<board.length;i++){
-        h += '<tr><td class="rank">' + (i+1) + '</td><td class="reps">' + board[i].reps + '</td><td class="date">' + (board[i].seed ? 'seed pace' : day(board[i].date)) + '</td>' +
-             '<td class="r"><button class="mini" data-run="' + i + '">Splits</button></td></tr>';
-      }
-      h += '</table>';
-    }
-    $('bd-body').innerHTML = h;
-    open($('ov-board'));
-  });
-
-  $('bd-body').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-run]');
-    if (!b) return;
-    var run = board[parseInt(b.getAttribute('data-run'),10)];
-    $('sp-title').textContent = run.reps + ' rounds — ' + day(run.date);
-    $('sp-body').innerHTML = splitRows(run.splits, FULL);
-    close($('ov-board'));
-    open($('ov-splits'));
-  });
-
-  $('clear').addEventListener('click', async function(){
-    board = [];
-    try{ localStorage.removeItem(KEY); }catch(e){}
-    refreshBest();
-    $('bd-body').innerHTML = '<p class="empty">Finish a 20 minute run to put a score up.</p>';
-  });
-
-  $('m-pr').addEventListener('click', function(){ setMode('pr'); });
-  $('m-th').addEventListener('click', function(){ setMode('th'); });
-
-  (function icon(){
-    var c = document.createElement('canvas');
-    c.width = c.height = 512;
-    var x = c.getContext('2d');
-    x.fillStyle = '#0D1014'; x.fillRect(0,0,512,512);
-    x.fillStyle = '#2F86E4'; x.fillRect(56,56,400,400);
-    x.fillStyle = '#052747'; x.font = '700 220px Barlow Condensed, sans-serif';
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('C', 256, 268);
-    var url = c.toDataURL('image/png');
-    var l = document.createElement('link');
-    l.rel = 'apple-touch-icon'; l.href = url;
-    document.head.appendChild(l);
-    var man = { name:'CINDY', short_name:'CINDY', display:'standalone', background_color:'#0D1014', theme_color:'#0D1014', start_url:'.', icons:[{src:url, sizes:'512x512', type:'image/png', purpose:'any maskable'}] };
-    var ml = document.createElement('link');
-    ml.rel = 'manifest';
-    ml.href = URL.createObjectURL(new Blob([JSON.stringify(man)], {type:'application/manifest+json'}));
-    document.head.appendChild(ml);
-  })();
-
-  syncBanner();
-  show();
-  load();
-})();
-</script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
