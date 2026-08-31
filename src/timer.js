@@ -16,7 +16,7 @@ export function initTimer({ submitScore, isEligible }) {
     out[n-1] = FULL;
     return out;
   }
-  function ghostName(){ return mode === 'th' ? 'Holland' : 'Ghost'; }
+  function ghostName(){ return mode === 'th' ? 'Holland' : 'PR pace'; }
 
   var $ = function(id){ return document.getElementById(id); };
   var clock=$('clock'), mm=$('mm'), ss=$('ss'), go=$('go'), tre=$('tre'), err=$('err');
@@ -66,7 +66,7 @@ export function initTimer({ submitScore, isEligible }) {
     for (var i=0;i<old.length;i++) old[i].remove();
     if (!ghostActive()){
       gdot.style.display='none'; now.style.display='none';
-      glabel.textContent = dur === FULL ? (best ? ghostName() + ' ready' : 'Ghost — finish a run to set a pr') : 'Ghost runs on 20 min only';
+      glabel.textContent = dur === FULL ? (best ? ghostName() + ' ready' : 'PR pace — finish a run to set a pr') : 'PR pace runs on 20 min only';
       gdelta.textContent = '—'; gdelta.className = 'delta even';
       return;
     }
