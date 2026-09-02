@@ -4,6 +4,7 @@
       "collectionGroup": "scores",
       "queryScope": "COLLECTION",
       "fields": [
+        { "fieldPath": "official", "order": "ASCENDING" },
         { "fieldPath": "reps", "order": "DESCENDING" },
         { "fieldPath": "date", "order": "ASCENDING" }
       ]

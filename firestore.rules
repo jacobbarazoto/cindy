@@ -22,6 +22,7 @@ service cloud.firestore {
         && request.resource.data.reps > 0
         && request.resource.data.splits is list
         && request.resource.data.splits.size() == request.resource.data.reps
+        && request.resource.data.official is bool
         && request.resource.data.date == request.time;
 
       allow update: if false;

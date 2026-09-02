@@ -3,7 +3,6 @@ import { signIn, signOutUser, onAuthChange } from './auth.js';
 import { submitScore, subscribeGlobalBoard, fetchMyBest, fetchMyRuns, deleteScore, checkIsAdmin } from './scores.js';
 import { fetchProfile, saveProfile, resolveDisplayName } from './profile.js';
 import { confirmDelete } from './confirmDelete.js';
-import './backfill.js';
 
 function isEligible(dur, full, reps) {
   return dur === full && reps > 0;
@@ -126,7 +125,10 @@ function renderMyRuns() {
 
   let h = '<table><tr><th>Rounds</th><th>Date</th><th class="r"></th></tr>';
   sorted.forEach((run) => {
-    h += '<tr><td class="reps">' + run.reps + '</td>' +
+    const badge = !run.official && run.elapsedMs
+      ? ' <span class="date">' + timer.clk(run.elapsedMs) + '</span>'
+      : '';
+    h += '<tr><td class="reps">' + run.reps + badge + '</td>' +
          '<td class="date">' + timer.day(run.date) + '</td>' +
          '<td class="r">' +
            '<button class="mini" data-mr-run="' + run.id + '">Splits</button> ' +
@@ -173,7 +175,10 @@ mrBody.addEventListener('click', async (e) => {
   const runBtn = e.target.closest('button[data-mr-run]');
   if (runBtn) {
     const run = myRuns.find((r) => r.id === runBtn.getAttribute('data-mr-run'));
-    if (run) timer.showSplits(run.reps + ' rounds — ' + timer.day(run.date), run.splits, timer.FULL);
+    if (run) {
+      const total = !run.official && run.elapsedMs ? run.elapsedMs : timer.FULL;
+      timer.showSplits(run.reps + ' rounds — ' + timer.day(run.date), run.splits, total);
+    }
   }
 });
 

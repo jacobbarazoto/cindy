@@ -4,6 +4,7 @@ export function initTimer({ submitScore, isEligible }) {
   var FULL = 1200000;
 
   var dur = FULL, remain = FULL, endAt = null, raf = null, running = false;
+  var everStarted = false;
   var reps = 0, splits = [], best = null, ghost = [], mode = 'pr';
   var globalBoard = [];
   var currentUser = null;
@@ -18,10 +19,10 @@ export function initTimer({ submitScore, isEligible }) {
     out[n-1] = FULL;
     return out;
   }
-  function ghostName(){ return mode === 'th' ? 'Holland' : 'PR pace'; }
+  function ghostName(){ return mode === 'th' ? 'Holland' : mode === 'global' ? 'Global' : 'PR pace'; }
 
   var $ = function(id){ return document.getElementById(id); };
-  var clock=$('clock'), mm=$('mm'), ss=$('ss'), go=$('go'), tre=$('tre'), err=$('err');
+  var clock=$('clock'), mm=$('mm'), ss=$('ss'), go=$('go'), tre=$('tre'), err=$('err'), save=$('save');
   var sq=$('sq'), cnt=$('cnt'), track=$('track'), now=$('now'), gdot=$('gdot');
   var glabel=$('glabel'), gdelta=$('gdelta'), hint=$('hint'), pr=$('pr');
 
@@ -46,19 +47,39 @@ export function initTimer({ submitScore, isEligible }) {
     return (m*60 + s)*1000;
   }
 
+  function globalTop(){
+    return globalBoard.length ? globalBoard[0] : null;
+  }
+  function refreshGhostSource(){
+    ghost = [];
+    if (mode === 'th') ghost = hollandSplits();
+    else if (mode === 'global'){
+      var top = globalTop();
+      if (top) ghost = (top.splits && top.splits.length === top.reps) ? top.splits.slice() : evenSplits(top.reps);
+    } else if (best) {
+      ghost = (best.splits && best.splits.length === best.reps) ? best.splits.slice() : evenSplits(best.reps);
+    }
+    drawGhost();
+  }
   function setBest(newBest){
     best = newBest;
     pr.textContent = best ? 'pr ' + best.reps + ' rounds' : 'no pr yet';
-    ghost = [];
-    if (mode === 'th') ghost = hollandSplits();
-    else if (best) ghost = (best.splits && best.splits.length === best.reps) ? best.splits.slice() : evenSplits(best.reps);
-    drawGhost();
+    refreshGhostSource();
+  }
+  function updateGlobalModeAvailability(){
+    var top = globalTop();
+    var isSelf = !!(top && currentUser && top.uid === currentUser.uid);
+    var btn = $('m-global');
+    btn.disabled = !top || isSelf;
+    btn.title = isSelf ? "You're already #1 — nothing to chase" : (!top ? 'No global scores yet' : '');
+    if (btn.disabled && mode === 'global') setMode('pr');
   }
   function setMode(m){
     mode = m;
     $('m-pr').className = 'grow mini' + (m === 'pr' ? ' on' : '');
+    $('m-global').className = 'grow mini' + (m === 'global' ? ' on' : '');
     $('m-th').className = 'grow mini' + (m === 'th' ? ' on' : '');
-    setBest(best);
+    refreshGhostSource();
   }
 
   function ghostActive(){ return dur === FULL && ghost.length > 0; }
@@ -68,7 +89,11 @@ export function initTimer({ submitScore, isEligible }) {
     for (var i=0;i<old.length;i++) old[i].remove();
     if (!ghostActive()){
       gdot.style.display='none'; now.style.display='none';
-      glabel.textContent = dur === FULL ? (best ? ghostName() + ' ready' : 'PR pace — finish a run to set a pr') : 'PR pace runs on 20 min only';
+      var name = ghostName();
+      var hasSource = mode === 'th' || (mode === 'global' ? !!globalTop() : !!best);
+      glabel.textContent = dur === FULL
+        ? (hasSource ? name + ' ready' : name + ' — finish a run to set one')
+        : name + ' runs on 20 min only';
       gdelta.textContent = '—'; gdelta.className = 'delta even';
       return;
     }
@@ -114,11 +139,16 @@ export function initTimer({ submitScore, isEligible }) {
   }
   function show(){ clock.textContent = clk(remain); tickGhost(); }
 
+  function updateSaveButton(){
+    save.style.display = (!running && everStarted && reps > 0) ? '' : 'none';
+  }
+
   function stop(){
     running = false;
     if (raf){ cancelAnimationFrame(raf); raf = null; }
     go.textContent = 'Start';
     mm.disabled = false; ss.disabled = false;
+    updateSaveButton();
   }
 
   function frame(){
@@ -133,22 +163,41 @@ export function initTimer({ submitScore, isEligible }) {
     raf = requestAnimationFrame(frame);
   }
 
-  async function finish(){
-    if (!isEligible(dur, FULL, reps)){
-      hint.textContent = dur !== FULL ? 'Time. Scores are recorded on 20 min runs only.' : 'Time. No rounds logged.';
-      return;
-    }
+  async function submitRun(official, elapsedMs, successText){
     if (!currentUser){
       hint.textContent = 'Time. ' + reps + ' rounds — sign in to put it on the board.';
       return;
     }
     try{
-      await submitScore({ reps: reps, splits: splits.slice() });
-      hint.textContent = 'Time. ' + reps + ' rounds — synced to the board.';
+      var payload = { reps: reps, splits: splits.slice(), official: official };
+      if (!official) payload.elapsedMs = elapsedMs;
+      await submitScore(payload);
+      hint.textContent = successText;
     }catch(e){
       hint.textContent = 'Time. ' + reps + ' rounds — couldn\'t sync (offline?). Try again from Scores.';
     }
   }
+
+  async function finish(){
+    if (!isEligible(dur, FULL, reps)){
+      hint.textContent = dur !== FULL ? 'Time. Scores are recorded on 20 min runs only.' : 'Time. No rounds logged.';
+      return;
+    }
+    everStarted = false;
+    updateSaveButton();
+    await submitRun(true, 0, 'Time. ' + reps + ' rounds — synced to the board.');
+  }
+
+  async function saveNow(){
+    if (reps === 0) return;
+    var elapsedMs = dur - remain;
+    save.disabled = true;
+    everStarted = false;
+    updateSaveButton();
+    await submitRun(false, elapsedMs, 'Saved ' + reps + ' rounds — this run won\'t count for the global board.');
+    save.disabled = false;
+  }
+  save.addEventListener('click', saveNow);
 
   go.addEventListener('click', function(){
     if (running){ remain = endAt - Date.now(); stop(); show(); return; }
@@ -159,6 +208,8 @@ export function initTimer({ submitScore, isEligible }) {
     clock.className = 'clock run';
     endAt = Date.now() + remain;
     running = true;
+    everStarted = true;
+    updateSaveButton();
     go.textContent = 'Stop';
     mm.disabled = true; ss.disabled = true;
     hint.textContent = dur === FULL ? 'Tap the square each round.' : 'Practice run — scores record on 20 min only.';
@@ -170,10 +221,10 @@ export function initTimer({ submitScore, isEligible }) {
     err.textContent = '';
     clock.className = 'clock run';
     dur = fromInputs(); remain = dur;
-    reps = 0; splits = [];
+    reps = 0; splits = []; everStarted = false;
     cnt.textContent = '0';
     hint.textContent = 'Tap the square each round. Splits record while the clock runs.';
-    syncBanner(); show(); drawGhost();
+    syncBanner(); show(); drawGhost(); updateSaveButton();
   });
 
   function onEdit(){
@@ -274,10 +325,13 @@ export function initTimer({ submitScore, isEligible }) {
   });
 
   $('m-pr').addEventListener('click', function(){ setMode('pr'); });
+  $('m-global').addEventListener('click', function(){ if (!$('m-global').disabled) setMode('global'); });
   $('m-th').addEventListener('click', function(){ setMode('th'); });
 
   syncBanner();
   show();
+  updateSaveButton();
+  updateGlobalModeAvailability();
 
   var deleteHandler = null;
 
@@ -286,16 +340,20 @@ export function initTimer({ submitScore, isEligible }) {
     setUser: function(user, adminFlag){
       currentUser = user;
       isAdminFlag = !!adminFlag;
+      updateGlobalModeAvailability();
       var boardOpen = $('ov-board').classList.contains('open');
       if (boardOpen) renderBoard();
     },
     setGlobalBoard: function(rows){
       globalBoard = rows;
+      updateGlobalModeAvailability();
+      if (mode === 'global') refreshGhostSource();
       var boardOpen = $('ov-board').classList.contains('open');
       if (boardOpen) renderBoard();
     },
     onDelete: function(fn){ deleteHandler = fn; },
     day: day,
+    clk: clk,
     showSplits: function(title, list, total){
       $('sp-title').textContent = title;
       $('sp-body').innerHTML = splitRows(list, total);

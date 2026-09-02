@@ -16,22 +16,27 @@ function toRow(docSnap) {
     reps: data.reps,
     date: data.date ? data.date.toMillis() : Date.now(),
     splits: data.splits || [],
+    official: data.official !== false,
+    elapsedMs: data.elapsedMs || null,
   };
 }
 
-export function submitScore(user, displayName, { reps, splits }) {
-  return addDoc(scoresRef, {
+export function submitScore(user, displayName, { reps, splits, official, elapsedMs }) {
+  const doc = {
     uid: user.uid,
     displayName,
     photoURL: user.photoURL || null,
     reps,
     splits,
+    official,
     date: serverTimestamp(),
-  });
+  };
+  if (!official && elapsedMs != null) doc.elapsedMs = elapsedMs;
+  return addDoc(scoresRef, doc);
 }
 
 export function subscribeGlobalBoard(cb) {
-  const q = query(scoresRef, orderBy('reps', 'desc'), orderBy('date', 'asc'), limit(10));
+  const q = query(scoresRef, where('official', '==', true), orderBy('reps', 'desc'), orderBy('date', 'asc'), limit(10));
   return onSnapshot(q, (snap) => {
     cb(snap.docs.map(toRow));
   });

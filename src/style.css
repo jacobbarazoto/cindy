@@ -31,6 +31,9 @@ button{font-family:'Barlow',sans-serif;font-size:15px;font-weight:500;color:var(
 button:hover{background:var(--surface-2)}
 button:active{transform:scale(.98)}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:disabled:hover{background:transparent}
+button:disabled:active{transform:none}
 .primary{background:var(--blue);border-color:var(--blue);color:#02203A;font-weight:600}
 .primary:hover{background:#3E94EE}
 .danger{background:var(--danger);border-color:var(--danger);color:#2A0906;font-weight:600}
