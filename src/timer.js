@@ -1,3 +1,5 @@
+import { confirmDelete } from './confirmDelete.js';
+
 export function initTimer({ submitScore, isEligible }) {
   var FULL = 1200000;
 
@@ -237,8 +239,8 @@ export function initTimer({ submitScore, isEligible }) {
              '<td>' + (row.displayName || '') + '</td>' +
              '<td class="date">' + day(row.date) + '</td>' +
              '<td class="r">' +
-               (canDelete(row) ? '<button class="mini" data-del="' + row.id + '">Delete</button>' : '') +
                '<button class="mini" data-run="' + i + '">Splits</button>' +
+               (canDelete(row) ? '<button class="delbtn" data-del="' + row.id + '" title="Delete" aria-label="Delete">✕</button>' : '') +
              '</td></tr>';
       }
       h += '</table>';
@@ -255,8 +257,11 @@ export function initTimer({ submitScore, isEligible }) {
     var del = e.target.closest('button[data-del]');
     if (del){
       var id = del.getAttribute('data-del');
-      del.disabled = true;
-      Promise.resolve(deleteHandler && deleteHandler(id)).catch(function(){ del.disabled = false; });
+      confirmDelete().then(function(ok){
+        if (!ok) return;
+        del.disabled = true;
+        Promise.resolve(deleteHandler && deleteHandler(id)).catch(function(){ del.disabled = false; });
+      });
       return;
     }
     var b = e.target.closest('button[data-run]');

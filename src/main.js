@@ -2,6 +2,8 @@ import { initTimer } from './timer.js';
 import { signIn, signOutUser, onAuthChange } from './auth.js';
 import { submitScore, subscribeGlobalBoard, fetchMyBest, fetchMyRuns, deleteScore, checkIsAdmin } from './scores.js';
 import { fetchProfile, saveProfile, resolveDisplayName } from './profile.js';
+import { confirmDelete } from './confirmDelete.js';
+import './backfill.js';
 
 function isEligible(dur, full, reps) {
   return dur === full && reps > 0;
@@ -127,8 +129,8 @@ function renderMyRuns() {
     h += '<tr><td class="reps">' + run.reps + '</td>' +
          '<td class="date">' + timer.day(run.date) + '</td>' +
          '<td class="r">' +
-           '<button class="mini" data-mr-del="' + run.id + '">Delete</button> ' +
-           '<button class="mini" data-mr-run="' + run.id + '">Splits</button>' +
+           '<button class="mini" data-mr-run="' + run.id + '">Splits</button> ' +
+           '<button class="delbtn" data-mr-del="' + run.id + '" title="Delete" aria-label="Delete">✕</button>' +
          '</td></tr>';
   });
   h += '</table>';
@@ -156,6 +158,8 @@ mrBody.addEventListener('click', async (e) => {
   const del = e.target.closest('button[data-mr-del]');
   if (del) {
     const id = del.getAttribute('data-mr-del');
+    const ok = await confirmDelete();
+    if (!ok) return;
     del.disabled = true;
     try {
       await deleteScore(id);
@@ -221,6 +225,7 @@ onAuthChange(async (user) => {
   }
 
   renderSignIn();
+  window.__cindyUser = user;
 });
 
 unsubscribeBoard = subscribeGlobalBoard((rows) => {

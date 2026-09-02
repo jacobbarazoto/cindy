@@ -148,6 +148,19 @@
   </div>
 </div>
 
+<div class="overlay" id="ov-confirm-del" role="dialog" aria-modal="true" aria-labelledby="cd-title">
+  <div class="sheet">
+    <div class="sheethead">
+      <h2 id="cd-title">Delete this run?</h2>
+    </div>
+    <p class="empty" id="cd-body" style="padding:0 0 4px">This can't be undone.</p>
+    <div class="row" style="gap:10px;margin-top:14px">
+      <button class="grow" id="cd-cancel">Cancel</button>
+      <button class="grow danger" id="cd-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
